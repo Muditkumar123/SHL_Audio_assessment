@@ -4,6 +4,7 @@ Outputs data/wav16k/{train,test}/<filename>.wav and data/transcripts.csv (split,
 Both steps skip work already on disk, so reruns take seconds.
 """
 import csv
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -14,6 +15,8 @@ RAW = Path("dataset")
 OUT = Path("data")
 WAV = OUT / "wav16k"
 TRANSCRIPTS = OUT / "transcripts.csv"
+# the machine's old tensorflow 2.8 breaks on protobuf 7 when transformers imports it; we only need torch
+os.environ.setdefault("USE_TF", "0")
 SPLITS = {"train": RAW / "csvs/train.csv", "test": RAW / "csvs/test.csv"}
 
 
