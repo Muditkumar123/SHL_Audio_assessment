@@ -1,0 +1,4 @@
+torch==2.0.1
+transformers==4.46.3
+soundfile
+numpy<2

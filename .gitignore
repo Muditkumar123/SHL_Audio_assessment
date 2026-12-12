@@ -1,0 +1,6 @@
+dataset/
+data/
+*.pt
+preds.csv
+__pycache__/
+.env
