@@ -210,14 +210,21 @@ def warmup_cosine(total_steps, warmup_frac=0.1):
     return f
 
 
+def to_device(batch, device):
+    """Batch-level move only: loading and augmentation stay on the CPU workers."""
+    return {k: v.to(device) if torch.is_tensor(v) else v for k, v in batch.items()}
+
+
 @torch.no_grad()
 def predict(model, loader):
     """Returns (ids, preds, targets) over the whole loader."""
     model.eval()
+    device = next(model.parameters()).device
     ids, preds, targets = [], [], []
     for b in loader:
-        preds.append(model(b["wav"], b["wav_len"], b["input_ids"], b["attention_mask"]))
-        targets.append(b["score"])
+        b = to_device(b, device)
+        preds.append(model(b["wav"], b["wav_len"], b["input_ids"], b["attention_mask"]).cpu())
+        targets.append(b["score"].cpu())
         ids += b["ids"]
     return ids, torch.cat(preds).numpy(), torch.cat(targets).numpy()
 
@@ -253,6 +260,7 @@ def parse_args():
     p.add_argument("--num_workers", type=int, default=2)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--ckpt", default="ckpt.pt")
+    p.add_argument("--device", default="cpu")  # CPU is the official path; cuda only for extra noise runs
     return p.parse_args()
 
 
@@ -267,7 +275,7 @@ def main():
     train_dl = make_loader(train_rows, args, tokenizer, train=True)
     val_dl = make_loader(val_rows, args, tokenizer, train=False)
 
-    model = GrammarScorer(d=args.d)
+    model = GrammarScorer(d=args.d).to(args.device)
     trainable = [p for p in model.parameters() if p.requires_grad]
     n_frozen = sum(p.numel() for p in model.parameters() if not p.requires_grad)
     print(f"params: frozen {n_frozen:,}  trainable {sum(p.numel() for p in trainable):,}")
@@ -287,6 +295,7 @@ def main():
         model.train()
         sums = {"l1": 0.0, "mse": 0.0, "total": 0.0, "gnorm": 0.0}
         for step, b in enumerate(train_dl, 1):
+            b = to_device(b, args.device)
             pred = model(b["wav"], b["wav_len"], b["input_ids"], b["attention_mask"])
             l1, mse = F.l1_loss(pred, b["score"]), F.mse_loss(pred, b["score"])
             loss = args.w_l1 * l1 + args.w_mse * mse
