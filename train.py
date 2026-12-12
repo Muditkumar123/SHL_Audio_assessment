@@ -223,9 +223,10 @@ def predict(model, loader):
 
 
 def make_loader(rows, args, tokenizer, train):
+    # eval at batch 1: wav2vec2-base's GroupNorm sees zero-padding, so batched scores would depend on batch-mates
     return torch.utils.data.DataLoader(
         GrammarDataset(rows, args.data_dir, args.max_audio_sec, train=train),
-        batch_size=args.batch_size, shuffle=train, num_workers=args.num_workers,
+        batch_size=args.batch_size if train else 1, shuffle=train, num_workers=args.num_workers,
         collate_fn=Collate(tokenizer), worker_init_fn=worker_init_fn,
         generator=torch.Generator().manual_seed(args.seed))
 
