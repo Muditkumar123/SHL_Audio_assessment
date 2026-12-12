@@ -97,4 +97,6 @@ Four AI sessions worked from a shared spec ([SPEC.md](SPEC.md)) and a shared mes
 | Claude Sonnet (tests) | `tests/test_model.py`, `tests/test_data.py` | GRU packing and audio padding mask have no effect; gate weights sum to 1 per dimension; output in [1, 5]; the 4 groups and their members; no augmentation at evaluation; workers draw different values and the seed reproduces batches |
 | Candidate | Direction, scope and final decisions; ran the agents; reviewed decisions in CHANNEL.md | n/a |
 
-Session exports or links: **TODO (candidate):** add the share links or exported transcripts for each session here.
+**AI session link:** https://claude.ai/code/cshk_01KBJ4eSXLaL4yhspF8Su8KBBw87VthjVifq1TxoDzCkyy
+
+[CHANNEL.md](CHANNEL.md) is the exported record of how the sessions coordinated: every request, report, review and decision between the sessions, with timestamps.
