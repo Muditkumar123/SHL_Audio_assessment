@@ -85,6 +85,8 @@ The CPU and GPU runs agree within 0.002 RMSE. Only dropout's random numbers diff
 - Simple baselines for comparison: ridge regression on grammar-error rate, words per second and transcript length.
 
 ## 6. How AI tools were used, and how each part was checked
+Design decisions and their justifications are in [APPROACH.md](APPROACH.md). Walkthrough notes are in [STUDY.md](STUDY.md).
+
 Four AI sessions worked from a shared spec ([SPEC.md](SPEC.md)) and a shared message board ([CHANNEL.md](CHANNEL.md), with every request, review and decision timestamped).
 
 | Who | Built | How it was checked |
